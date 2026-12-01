@@ -152,7 +152,7 @@ class UpgradeGate(unittest.TestCase):
     def test_readonly_check_can_report_already_target(self):
         self.assembler.check_release(self.spec, self.installer, 'check', self.plan['target_version'])
 
-    def test_kernel_upgrades_are_retired_from_catalog_and_archived_bundle_is_intact(self):
+    def test_legacy_payload_is_local_and_checksums_remain_available(self):
         catalog = json.loads((ROOT / 'catalog.json').read_text())
         entries = [x for x in catalog['issues'] if 'kernel' in x['id'] and 'upgrade' in x['id']]
         self.assertEqual(entries, [])
@@ -162,8 +162,22 @@ class UpgradeGate(unittest.TestCase):
         self.assertEqual(spec['format'], 2)
         self.assertEqual(spec['payload_status'], 'ready')
         self.assertEqual(spec['release'], self.plan)
-        self.assertTrue(all(p.name.startswith('kernel-upgrade.part') for p in BASE.glob('kernel-upgrade.part*')))
-        self.assertEqual(len(list(BASE.glob('kernel-upgrade.part*'))), len(spec['parts']))
+        self.assertEqual(len(spec['parts']), 7)
+        self.assertRegex(spec['archive_sha256'], r'^[a-f0-9]{64}$')
+        for part in spec['parts']:
+            self.assertRegex(part['name'], r'^kernel-upgrade[.]part[0-9]{2}$')
+            self.assertRegex(part['sha256'], r'^[a-f0-9]{64}$')
+            self.assertGreater(part['size'], 0)
+            self.assertFalse((BASE / part['name']).exists())
+        referenced = {file['path'] for item in catalog['issues']
+                      for file in [item['script'], *item.get('attachments', [])]}
+        self.assertFalse(any('/kernel-upgrade.part' in path for path in referenced))
+        with tempfile.TemporaryDirectory() as empty:
+            argv = ['assembler', '--attachments-dir', str(BASE), '--parts-dir', empty, '--action', 'validate']
+            with patch.object(sys, 'argv', argv), patch.object(self.assembler.tempfile, 'TemporaryDirectory') as stage:
+                with self.assertRaisesRegex(ValueError, '本地缺少分片'):
+                    self.assembler.main()
+                stage.assert_not_called()
 
 
 if __name__ == '__main__':

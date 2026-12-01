@@ -14,4 +14,4 @@
 
 构建从已核验的 20261117 源码及配置出发，应用显示/触控补丁，按来源哈希校验改后源码。构建 Image、完整模块和扩展模块时使用相同 `7.2.6-tb710fu-20261118` ABI。实际发布 Image 已在平板启动，面板和触控沿用后续实测并安装过的模块修订。打包 boot 时保留 Android、DT 及 shim，执行 AVB 校验。
 
-使用 `build-bundle.py --inputs <已审核输入目录> --output <新目录> --parts-dir <附件目录>` 组装。输入名称和 SHA-256 见 `release-inputs.json`，目标和匹配的固件/GPT 见 `release-profile.json`。真实硬件备份与私有模块在用户设备或受控构建工作区保管。分片与完整归档有独立哈希，同一目录的脚本与附件仍由 catalog.json 独立校验。
+使用 `build-bundle.py --inputs <已审核输入目录> --output <新目录> --parts-dir <Git 之外的本地分片目录>` 组装。输入名称和 SHA-256 见 `release-inputs.json`，目标和匹配的固件/GPT 见 `release-profile.json`。真实硬件备份与私有模块在用户设备或受控构建工作区保管。分片与完整归档有独立哈希，该历史完整包已退出修复目录，单片及完整包摘要保存在 bundle-parts.json。

@@ -18,7 +18,7 @@
 
 ## 当前内核覆盖范围与目录归并
 
-已对照发布的七个分片重组包、启动镜像设备树、ath12k 模块、安装器文件清单及各独立脚本核对。以下旧入口及其 contributions 文件已从当前仓库删除，历史版本仍可通过 Git 记录查看：
+已对照发布的七个分片重组包、启动镜像设备树、ath12k 模块、安装器文件清单及各独立脚本核对。以下旧入口已从当前修复目录移除。
 
 | 已删除的旧入口 | 当前处理方式 |
 | --- | --- |
@@ -29,7 +29,7 @@
 
 内核升级会保留现有麦克风 ALSA 初始化服务及 WirePlumber 路由，不新建这些用户态文件；不能把“镜像已含采集链路”理解为在任意原始系统上自动完成全部音频配置。
 
-原 20261118 日期内核升级已下架。当前可用条目见 [修复清单](catalog.json)；旧版方案见 [内核升级资料](contributions/kernel-offline-upgrade/attachments/KERNEL-README.md)。
+原 20261118 完整内核包已下架。Git 保留源码、验证记录及原分片的名称、大小和 SHA-256，镜像及其压缩分片由持有者在本机保存。已有匹配旧包的用户可离线校验。当前 1118 → 1124 的升级入口使用平板上已校验的 1118 boot、差分补丁和模块。U-Boot 切换另行校验所需上游包及本机 kShim。[当前清单](catalog.json) · [本地旧包核验](contributions/kernel-offline-upgrade/attachments/KERNEL-README.md)
 
 相机和手电筒补充的安装与回退说明见 [相机与手电筒](contributions/kernel-offline-upgrade/attachments/flash-camera/README.md)。1124 升级已包含补光灯配套。
 
@@ -37,7 +37,7 @@
 
 ## 2026-11-22 BOOTFIX 收录调整
 
-以最新 BOOTFIX 的已校验 rootfs 为准，下架以下旧条目及独立导入包。旧文件可通过 Git 历史查询。
+以最新 BOOTFIX 的已校验 rootfs 为准，下架以下旧条目及独立导入包。对应功能见表中的现行条目。
 
 | 已下架条目 | 原因 |
 | --- | --- |
@@ -87,3 +87,7 @@ Droidloom 49 请在修复助手中单独安装「Droidloom 49 安卓原生手写
 Droidloom 的安卓应用无法取得摄像头或录音全为静音时，可在修复助手运行[安卓容器摄像头与麦克风修复](contributions/droidloom-camera-mic/attachments/README.md)。三路摄像头预览和内置麦克风已通过真机测试，原生 JPEG 拍照补丁随条目提供。
 
 在平板屏幕键盘用中文听写，可单独安装[屏幕键盘右 Alt 语音输入（WowType）](contributions/osk-right-alt-voice/attachments/README.md)。重新登录后长按空格右侧的右 Alt 说话，松手上屏。
+
+## 投稿与打包
+
+请提交可审阅的脚本、依赖补丁、构建说明和 SHA-256。系统盘、分区和 boot 镜像，以及包含它们的压缩包、分片和 LFS 指针，保存在 Git 之外。需要本机基线的修复请注明支持的版本、大小和校验值，使用时校验输入并在写入前重新核对设备布局。独立软件包、内核模块和真实差分可按条目需要保留。投稿前检查暂存文件与归档内容，再核对 `catalog.json` 中的路径和摘要。

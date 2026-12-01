@@ -84,6 +84,7 @@ def environment():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--attachments-dir', type=Path, required=True)
+    parser.add_argument('--parts-dir', type=Path, help='保存匹配历史分片的本地目录')
     parser.add_argument('--action', choices=['install', 'check', 'validate', 'status', 'finish', 'rollback'], default='check')
     parser.add_argument('--user', default='ubuntu')
     args = parser.parse_args()
@@ -110,6 +111,14 @@ def main():
             return 0
         raise ValueError('日期版载荷尚未构建；已移除历史 snap1 分片，不能执行此动作。')
     require(spec.get('payload_status') == 'ready' and 0 < len(spec['parts']) <= 20, '缺少完整的已审核日期版载荷。')
+    parts_dir = args.parts_dir.resolve(strict=True) if args.parts_dir else attachments
+    require(parts_dir.is_dir(), '本地分片目录无效。')
+    for part in spec['parts']:
+        name = part['name']
+        require(Path(name).name == name and name not in ('.', '..'), '分片文件名不安全。')
+        path = parts_dir / name
+        require(path.is_file() and not path.is_symlink(),
+                '本地缺少分片：' + name + '。请用 --parts-dir 指定已备妥的历史分片目录。')
     require(shutil.disk_usage('/var/tmp').free >= 512 * 1024 * 1024, '/var/tmp 至少需要 512 MiB 可用空间。')
     with tempfile.TemporaryDirectory(prefix='tb710fu-snap-bundle-', dir='/var/tmp') as temp:
         temp = Path(temp)
@@ -117,9 +126,7 @@ def main():
         with archive.open('xb') as output:
             for part in spec['parts']:
                 name = part['name']
-                require(Path(name).name == name and name not in ('.', '..'), '分片文件名不安全。')
-                path = attachments / name
-                require(path.is_file() and not path.is_symlink(), '缺少分片：' + name)
+                path = parts_dir / name
                 require(path.stat().st_size == part['size'] <= 10 * 1024 * 1024,
                         '分片大小不符：' + name)
                 require(digest(path) == part['sha256'], '分片校验失败：' + name)

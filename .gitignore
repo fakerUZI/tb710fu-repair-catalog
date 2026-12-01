@@ -1,0 +1,18 @@
+# System images, including local reconstructions and historical bundle parts.
+*.img
+*.img.*
+!*.img.patch
+*.raw
+*.raw.*
+*.ext4
+*.ext4.*
+*.qcow2
+*.qcow2.*
+*.vhd
+*.vhdx
+*.vmdk
+*.sparseimg
+*.iso
+*.iso.*
+kernel-upgrade.part*
+**/__pycache__/
