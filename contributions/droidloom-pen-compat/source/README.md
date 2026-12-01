@@ -13,7 +13,7 @@ strip target/release/droidloom-wayland
 
 补丁在窗口侧接收 Wayland tablet-v2，并以一个独立于鼠标与手指触点的标识写入现有 Droidloom 触控协议。该构建沿用 Droidloom 49 的 Android 输入 ABI 8，可与系统原版安卓镜像配合使用。
 
-旧测试版的 release 42–48 适用范围、专用补丁和构建步骤见[原始归档](https://github.com/fakerUZI/tb710fu-repair-catalog/tree/913abacc413c12e35c085d3589923a1c0e469369/contributions/droidloom-pen-compat/source)。
+旧测试版的 release 42–48 适用范围、专用补丁和构建步骤见[原始归档](https://github.com/fakerUZI/tb710fu-repair-catalog/tree/87b2b3fe949d6e3d4b679aa6b7111940027a52d3/contributions/droidloom-pen-compat/source)。
 
 ### release 49 安卓原生笔与压感补丁
 

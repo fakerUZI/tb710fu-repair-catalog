@@ -8,6 +8,6 @@
 
 设置 `TB710FU_FIX_ACTION=check` 可只读查询，`rollback` 可离线恢复最近一次软件和主机配置快照。沿用原升级条目的快照目录 `/var/backups/tb710fu-droidloom-r49`，多次升级时较早快照带时间戳留存在同一父目录。已启动新版后产生的 Android 数据变更独立于软件快照。
 
-Droidloom 49 用户可单独安装「Droidloom 49 安卓原生手写笔与压感」。42–48 用户仍可获取[旧版触控兼容包和回退说明](https://github.com/fakerUZI/tb710fu-repair-catalog/tree/913abacc413c12e35c085d3589923a1c0e469369/contributions/droidloom-pen-compat)。后续上游版本的手写笔支持需按版本验证。
+Droidloom 49 用户可单独安装「Droidloom 49 安卓原生手写笔与压感」。42–48 用户仍可获取[旧版触控兼容包和回退说明](https://github.com/fakerUZI/tb710fu-repair-catalog/tree/87b2b3fe949d6e3d4b679aa6b7111940027a52d3/contributions/droidloom-pen-compat)。后续上游版本的手写笔支持需按版本验证。
 
 [官方 ARM64 索引](https://denialwm.github.io/droidloom/aarch64/droidloom.db.tar.gz) · [官方软件包](https://github.com/denialwm/droidloom/releases/tag/packages)

@@ -628,7 +628,7 @@
       "attachments": [
         {
           "path": "contributions/droidloom-native-pen/attachments/README.md",
-          "sha256": "2f01f16b05c7a2d27c202419f73957846d72b26717403ee1b290766423045ae3"
+          "sha256": "779671b3744f923ac9537ec93e3f60146cfc1d417dc195f52d908474a7d5f5a0"
         },
         {
           "path": "contributions/droidloom-native-pen/attachments/droidloom-wayland.gz.001",
@@ -742,7 +742,7 @@
       "attachments": [
         {
           "path": "contributions/droidloom-upgrade/attachments/README.md",
-          "sha256": "8b5f29098ef03b30fcb3fa3b34371ea74838753afefecf4672a6b94c27341b44"
+          "sha256": "5781f9975f8cc920c75ffdabc1a03648375eb243c83bf89d5041da2e5ba57e46"
         },
         {
           "path": "contributions/droidloom-upgrade/attachments/droidloom_updates.py",
