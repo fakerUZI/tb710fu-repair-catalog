@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "version": "0.10.20",
-  "path": "packages/repair-assistant/tb710fu-repair-assistant_0.10.20_all.deb",
-  "sha256": "4f774df917e7777e72427ec146418a6a249334933145c6dfddcc00cf0eeec6c2",
-  "size": 88780
+  "version": "0.10.21",
+  "path": "packages/repair-assistant/tb710fu-repair-assistant_0.10.21_all.deb",
+  "sha256": "cbb922d4817813400940a285b298465f2f1b318f2aa3300764a597a60f6b2014",
+  "size": 86752
 }
