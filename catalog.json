@@ -16,6 +16,91 @@
       "attachments": []
     },
     {
+      "id": "power-key-resume",
+      "title": "电源键唤醒后黑屏或需要再按一次",
+      "device": "TB710FU",
+      "status": "manual-install",
+      "description": "适用于 TB710FU Ubuntu GNOME。按电源键唤醒后刚亮又黑，或需要再按一次时，可单独安装。按下时点亮锁屏，识别跨挂起重放的按键，保留正常短按锁屏与长按菜单。支持检查和回退。",
+      "risk": "会重启当前桌面账号的电源键服务。要求已核对的锁屏处理程序，已有其他电源键方案时会提示冲突。恢复逻辑已在隔离环境验证，按键到亮屏的实际耗时待真机测量。",
+      "script": {
+        "path": "contributions/power-key-resume/script.sh",
+        "sha256": "a41fd26721f9df0fe1fbe23d52b26d5c79a2d0ae9c2cb20aada9ec3dfcc551e6",
+        "requires_admin": false
+      },
+      "attachments": [
+        {
+          "path": "contributions/power-key-resume/attachments/handler.py",
+          "sha256": "c5eaef38300b5f3c9502e1297764a2e16699655e311c1de7b0a5a59817917440"
+        },
+        {
+          "path": "contributions/power-key-resume/attachments/install.py",
+          "sha256": "e7427b60db674eb49700844494b009e704529f8961200c1fa01213c343c82daa"
+        },
+        {
+          "path": "contributions/power-key-resume/attachments/README.md",
+          "sha256": "481082fae1f32450e38097f0ed2a81ec7e9a0fbda3552ef6132d05f3faa8b691"
+        }
+      ]
+    },
+    {
+      "id": "cover-open-wake",
+      "title": "皮套开盖唤醒（s2idle）",
+      "device": "TB710FU",
+      "status": "manual-install",
+      "description": "适用于使用磁铁皮套的 TB710FU Ubuntu。睡眠时把 GPIO66 开盖上升沿设为唤醒中断，恢复后交回原有皮套服务，继续处理合盖锁屏和开盖亮屏。适配 1118、1124 及已核对的 11/27、12/01 OEM 构建。支持检查和回退。",
+      "risk": "需要管理员权限，将加载与当前内核配套的模块。安装时核对内核构建和 GPIO66 占用。请保存工作后测试，建议保留电源键作为另一种唤醒方式。已有离线编译和恢复分支测试，开盖唤醒效果仍待真机验证。",
+      "script": {
+        "path": "contributions/cover-open-wake/script.sh",
+        "sha256": "2feb67e4feb230fbab2f6425e41f9e524cb95fa8f79e5756c6905eea6074d6be",
+        "requires_admin": true
+      },
+      "attachments": [
+        {
+          "path": "contributions/cover-open-wake/attachments/cover.py",
+          "sha256": "4cc05c789e8d3204eb4398a73c5c8480156c87eeca328626a48b534bf9e0c939"
+        },
+        {
+          "path": "contributions/cover-open-wake/attachments/tb_cover_wake-20261118.ko",
+          "sha256": "b7ea3166dc0200f0914e689f225a3a415e29b32d383c61b1569bdb0e9c3f5d47"
+        },
+        {
+          "path": "contributions/cover-open-wake/attachments/tb_cover_wake-20261124.ko",
+          "sha256": "5c116e134162968958c81b0d0a858a7dbb431f8b7139442a1d5919d7180641b6"
+        },
+        {
+          "path": "contributions/cover-open-wake/attachments/README.md",
+          "sha256": "4e4e595792da87ec5cb8a02b3bc50a89b37d82816dda77afe46c0a0f2aa37269"
+        }
+      ]
+    },
+    {
+      "id": "gesture-wake-retry",
+      "title": "双击触屏唤醒后黑屏或亮屏慢",
+      "device": "TB710FU",
+      "status": "manual-install",
+      "description": "适用于已启用双击亮屏的 TB710FU Ubuntu GNOME。内核上报双击后立即按现有设置唤醒锁屏，350 毫秒后检查内屏，仍暗时最多补试一次。可独立安装、检查和回退。",
+      "risk": "需要当前账号已有屏幕手势服务和支持双击的触屏驱动。安装会重新加载该账号的手势服务。350 毫秒是复查间隔，整机睡眠和面板亮起的实际耗时待真机测量。",
+      "script": {
+        "path": "contributions/gesture-wake-retry/script.sh",
+        "sha256": "854d59612222539c20eb086aae4aeb069e1f73caff6f642b4be4973db5eb2bb7",
+        "requires_admin": false
+      },
+      "attachments": [
+        {
+          "path": "contributions/gesture-wake-retry/attachments/gesture_wake_retry.py",
+          "sha256": "da38ef87f46ac76799b74f495f478589024e5405fa7f68947106358e124def9f"
+        },
+        {
+          "path": "contributions/gesture-wake-retry/attachments/install.py",
+          "sha256": "a8d93366dd863daa3ec451165e58aa950b1a2aa1c3dbdbd3ee9e62751462164b"
+        },
+        {
+          "path": "contributions/gesture-wake-retry/attachments/README.md",
+          "sha256": "848e37e2c486730c05f7594fc94d92d247ffd839f801bdc14997fc23e281c264"
+        }
+      ]
+    },
+    {
       "id": "bootfix-startup-services",
       "title": "BOOTFIX 安装后服务修复（Snap、anacron、微距）",
       "device": "TB710FU",
