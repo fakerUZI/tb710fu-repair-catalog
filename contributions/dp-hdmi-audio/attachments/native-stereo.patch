@@ -1,0 +1,41 @@
+--- a/sound/soc/qcom/qdsp6/q6apm.c
++++ b/sound/soc/qcom/qdsp6/q6apm.c
+@@ -459,8 +459,13 @@
+ 					continue;
+ 
+ 				ncfg = *cfg;
+-				if (module->module_id == MODULE_ID_MFC ||
+-				    module->module_id == MODULE_ID_DATA_LOGGING) {
++				/* TB710FU S16 test topology: MultiMedia2 (1) feeds
++				 * DISPLAY_PORT_RX_0 (104). Keep both at native PCM.
++				 * Leave the original TDM speaker path untouched.
++				 */
++				if (info->id != 1 && info->id != 104 &&
++				    (module->module_id == MODULE_ID_MFC ||
++				     module->module_id == MODULE_ID_DATA_LOGGING)) {
+ 					/* TB710FU: upmix to 4ch/S32 at the FE tail so
+ 					 * all four TDM slots carry data and the
+ 					 * cross-graph connection matches the 4ch BE. */
+@@ -470,6 +475,11 @@
+ 				}
+ 
+ 				ret = audioreach_set_media_format(graph, module, &ncfg);
++				if (info->id == 1 || info->id == 104)
++					dev_info(graph->dev, "TB-DP-v4 graph=%d miid=%x rate=%u bits=%u ch=%u map=%u,%u rc=%d\n",
++						 info->id, module->instance_id, ncfg.sample_rate,
++						 ncfg.bit_width, ncfg.num_channels, ncfg.channel_map[0],
++						 ncfg.channel_map[1], ret);
+ 				if (ret)
+ 					return ret;
+ 			}
+--- a/sound/soc/qcom/qdsp6/audioreach.c
++++ b/sound/soc/qcom/qdsp6/audioreach.c
+@@ -1997,7 +1997,7 @@
+ 		break;
+ 	case MODULE_ID_DISPLAY_PORT_SINK:
+ 		rc = audioreach_display_port_set_media_format(graph, module, cfg);
+-		dev_info(graph->dev, "TB-DP-v3 miid=%x rate=%u bits=%u ch=%u alloc=%x dptx=%u fmt=%u rc=%d\n",
++		dev_info(graph->dev, "TB-DP-v4 miid=%x rate=%u bits=%u ch=%u alloc=%x dptx=%u fmt=%u rc=%d\n",
+ 			 module->instance_id, cfg->sample_rate, cfg->bit_width,
+ 			 cfg->num_channels, cfg->channel_allocation, cfg->dp_idx,
+ 			 module->data_format, rc);

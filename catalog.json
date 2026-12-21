@@ -1116,6 +1116,73 @@
           "sha256": "30678a0fedb2d156a775a1ec3c840bad2339b9ae6559db6146c1395c466316ae"
         }
       ]
+    },
+    {
+      "id": "dp-hdmi-audio",
+      "title": "TB710FU 外接屏 DP / HDMI 音频与 HBR3 支持",
+      "description": "适用于已切换到 U-Boot 启动（`ubuntu-uboot-uefi`）且运行 `7.2.6-tb710fu-20261124` 内核的 TB710FU Ubuntu ARM64，为外接 USB-C DisplayPort / HDMI 扩展坞与显示器启用音频输出及 HBR3 支持：\n\n1. 自动从当前默认 U-Boot 启动项的设备树读取 `q6apmbedai` / `q6apm` phandle，生成独立设备树 `/boot/tb710fu-dp-audio.dtb`（添加 `/sound/dp0-dai-link` 及默认 HBR3 链路速率，可选 `TB710FU_DP_MAX_LINK_RATE=hbr2` 兼容直连黑屏显示器）与独立启动项 `/loader/entries/tb710fu-dp-audio.conf`（附加 `firmware_class.path=/lib/firmware/tb710fu-monitor`），不修改原设备树与原启动项。\n2. 安装合并了 `DISPLAY_PORT_RX_0` 路由的 AudioReach 拓扑固件至 `/lib/firmware/tb710fu-monitor/qcom/sm8650/Lenovo-TB710FU-tplg.bin`，并以 `depmod` `updates/` 方式覆盖安装适配 `7.2.6-tb710fu-20261124` 的 `snd-q6apm.ko`（修复 `MultiMedia2`/DP 被 4 声道 TDM 升混破坏的问题并包含上游 AudioReach 3 笔回移补丁，不改动内置 4 扬声器通路与原版内核模块）。\n3. 安装 WirePlumber 规则释放空闲 `MultiMedia2`（`hw:0,1`），并启用用户态服务 `tb710fu-dp-audio.service`：仅在检测到 `dp0-dai-link` 与匹配的 `snd_q6apm` Build-ID 时运行，根据 DRM DP 连接状态与 CEA-861 EDID 音频标志自动加载/卸载 `HDMI-DP-Monitor` 输出、支持更换显示器重连与安全初始音量（20%），拔线自动切回内置扬声器。\n\n所有内核补丁、参考 DTSO 与拓扑生成脚本均随附件提供以便代码审阅。用法：在修复助手中以管理员权限单独安装并重启；支持 `TB710FU_FIX_ACTION=check` 只读检查、`rollback` 完整回退以及 `TB710FU_DP_AUDIO_KEEP_DEFAULT=1` 保留原默认启动项。\n\n测试与验证：\n- 实机环境（TB710FU / Ubuntu 26.04.1 LTS / 内核 7.2.6-tb710fu-20261124）已实测同一套 `snd-q6apm.ko`、`Lenovo-TB710FU-tplg.bin`、设备树改动与 EDID 热插拔守护进程：HDMI 扩展坞 2560×1440@120 Hz 热插拔、音乐播放与自动切回内置扬声器均通过验证，且内置 4 扬声器工作正常。\n- 本投稿封装脚本与纯 Python 设备树补丁器已完成静态检查、`fdtget` 交叉核验以及隔离根文件系统下的 `check`/`apply`/HBR2/保留默认项/幂等重跑与 `rollback` 全流程测试；`depmod` 覆盖方式与通用 U-Boot `ubuntu.conf` 路径的完整重启链路尚待在标准 `arch` U-Boot 实机上再次验收。",
+      "device": "TB710FU",
+      "status": "community-review",
+      "risk": "单独安装，需要管理员权限。仅支持运行 `7.2.6-tb710fu-20261124` 内核且已切换至 U-Boot（`/loader/loader.conf` 与 `/loader/entries/`）的 TB710FU 设备；不修改 GPT、`boot_a`、原版 `.dtb`、原版启动项及原版 `kernel/.../snd-q6apm.ko`。\n\n风险与注意：\n- 本条目会新增独立 U-Boot 启动项与设备树、通过 `/etc/depmod.d/` 覆盖 `snd-q6apm` 模块，并默认将 `/loader/loader.conf` 的默认项改为 `tb710fu-dp-audio.conf`（同时保证 `timeout >= 3` 秒，重启异常时可在 U-Boot 菜单直接选回原 `ubuntu.conf`）。若希望先手动试启，可设置 `TB710FU_DP_AUDIO_KEEP_DEFAULT=1`。\n- 部分 USB-C 直连 DP 显示器在 HBR3 四通道下可能出现黑屏，可使用 `TB710FU_DP_MAX_LINK_RATE=hbr2` 重新应用将链路速率上限设为 5.4 Gbps。\n- 若本机此前手动启用过其他 `tb710fu-monitor-audio*` 服务，请先停用以避免争抢 `hw:0,1`。\n- 备份保存于本机 `/var/backups/tb710fu-dp-audio/`。运行 `TB710FU_FIX_ACTION=rollback` 可恢复原 `loader.conf`、删除新增设备树/启动项/固件/模块覆盖与用户服务并重建 `depmod`，重启后完全还原。",
+      "script": {
+        "path": "contributions/dp-hdmi-audio/script.sh",
+        "sha256": "929d9e2cac477d6bd2229b68fdc8d8bc382970b989b1ce1c7fe396338302b626",
+        "requires_admin": true
+      },
+      "attachments": [
+        {
+          "path": "contributions/dp-hdmi-audio/attachments/install.py",
+          "sha256": "a87d1bec30de33e45141a0faaf677694b090eb82f6648f53f662f593ae1e562a"
+        },
+        {
+          "path": "contributions/dp-hdmi-audio/attachments/tb710fu-dp-audio.py",
+          "sha256": "9f1b2c361e841841a50f767cd97232a9ba2b6bb57d107ec8b3793ddd09a0a152"
+        },
+        {
+          "path": "contributions/dp-hdmi-audio/attachments/tb710fu-dp-audio.service",
+          "sha256": "2ab5a6c8ea50931b7b756872432b2b8e549fb5885027b89e3e840e0fd4f19a1c"
+        },
+        {
+          "path": "contributions/dp-hdmi-audio/attachments/99-tb710fu-disable-unused-pcm.conf",
+          "sha256": "adda9a1e1ae9b5e05234b3bf56328e2fbedb8cee500e5d8e16409a50cc2edb90"
+        },
+        {
+          "path": "contributions/dp-hdmi-audio/attachments/95-tb710fu-dp-audio.conf",
+          "sha256": "2de4a275e3793abd8079d2a02246cab9f8a9eded33a86c9ecd72c14c5d4862ed"
+        },
+        {
+          "path": "contributions/dp-hdmi-audio/attachments/snd-q6apm.ko",
+          "sha256": "1a9f3376fe5456e8c85d0ea1e1d3c079f15e1c61491e727ec0980794c2eecb85"
+        },
+        {
+          "path": "contributions/dp-hdmi-audio/attachments/Lenovo-TB710FU-tplg.bin",
+          "sha256": "89b06aa63255be86133d5b1ba524d6bb7255d84d38d1a3f4ca975745fced034a"
+        },
+        {
+          "path": "contributions/dp-hdmi-audio/attachments/linux-7.2.6-audioreach-backport.patch",
+          "sha256": "3445fa24c3cc6d1d6ffd32b55e18fc56b9ef99f64373e14eb02b4149bb30ffd8"
+        },
+        {
+          "path": "contributions/dp-hdmi-audio/attachments/native-stereo.patch",
+          "sha256": "bc58d48d95746865d723c473b43fd86b898dcf55f7b45e739f5818393b267f09"
+        },
+        {
+          "path": "contributions/dp-hdmi-audio/attachments/dp-audio.dtso",
+          "sha256": "ba0e25f07690e84dffb30f9b8898768cab28237339d86474c7bebdc5f5858bcd"
+        },
+        {
+          "path": "contributions/dp-hdmi-audio/attachments/hbr3.dtso",
+          "sha256": "d5d920e306c1a79675720b47a0c5e95c136b8888d0783cad4feae1991249acd2"
+        },
+        {
+          "path": "contributions/dp-hdmi-audio/attachments/topology.py",
+          "sha256": "10d766be2cb03348c01b2bd2a57b35e47dfbca59d07d2afc9f44fe8f85586202"
+        },
+        {
+          "path": "contributions/dp-hdmi-audio/attachments/README.md",
+          "sha256": "b1c1b77f05fde5144816bf50a181e882540d4b1b03ba7d90af7ead9cfa553c3f"
+        }
+      ]
     }
   ]
 }
