@@ -1116,6 +1116,45 @@
           "sha256": "30678a0fedb2d156a775a1ec3c840bad2339b9ae6559db6146c1395c466316ae"
         }
       ]
+    },
+    {
+      "id": "gpu-vaapi-optimization",
+      "title": "TB710FU 显卡渲染与 VA-API 视频硬解优化",
+      "description": "适用于 TB710FU（Snapdragon 8 Gen 3 / Adreno 750 / Qualcomm Iris）Ubuntu 26.04 ARM64 桌面，提供显卡渲染稳定性与硬件视频编解码（VA-API）优化：\n\n1. 写入 `/etc/environment.d/80-tb710fu-gpu.conf`：为 Freedreno OpenGL 配置 `FD_MESA_DEBUG=noubwc,nolrz,nolrzfc,notile,noblit,noscis` 以缓解 Adreno 750 渲染花屏/白块（不使用会引发 GPU 复位的 `sysmem`），同时为 GTK4 启用 Turnip `GSK_RENDERER=vulkan`，并开启 `ELECTRON_OZONE_PLATFORM_HINT=auto` 与 `GST_VA_ALL_DRIVERS=1`。\n2. 安装 Qualcomm Iris V4L2 VA-API 驱动 `/usr/lib/aarch64-linux-gnu/dri/qcom_drv_video.so`（基于 radxa-pkg/qcom-va-driver v1.2.0 构建，SHA-256 `f76412b60d76cb70610fe60de08a949d03b0ea5300f03df2aa81bf857387f9d2`）及 `msm_drv_video.so`、`v4l2_drv_video.so` 符号链接。\n3. 写入 `/etc/mpv/mpv.conf`（`vo=gpu-next`、`gpu-context=wayland`、`hwdec=vaapi`）以及当前桌面用户的 `~/.config/chrome-flags.conf`（Wayland Ozone、输入法与 VA-API 解码标志，保留 Chromium 安全沙箱）。\n\n用法：在修复助手以管理员权限运行（默认 `apply`），支持 `TB710FU_FIX_ACTION=check` 只读检查与 `rollback` 回退。安装后请保存工作并注销重新登录，使用 `vainfo`、`mpv` 和 `chrome://gpu` 核对效果。\n\n测试与验证：\n- 实机环境（TB710FU / Ubuntu 26.04.1 LTS / 内核 7.2.6-tb710fu-20261124）已实测相同配置与 `qcom_drv_video.so`，`vainfo` 正常识别 `Iris V4L2 stateful VA-API backend` 并支持 H.264、HEVC、HEVC Main10、VP9 与 AV1 硬件解码（及 H.264/HEVC 编码）。\n- 本投稿脚本已完成语法检查、隔离根文件系统下的 `check`/`apply`/幂等重跑/用户改动保护与 `rollback` 全流程测试；投稿封装脚本本身未在本机直接覆盖实机配置。",
+      "device": "TB710FU",
+      "status": "community-review",
+      "risk": "需要管理员权限。本条目会写入 `/etc/environment.d/80-tb710fu-gpu.conf`、`/etc/mpv/mpv.conf`、`/usr/lib/aarch64-linux-gnu/dri/qcom_drv_video.so`（及 `msm_drv_video.so`、`v4l2_drv_video.so` 符号链接），以及当前桌面用户的 `~/.config/chrome-flags.conf`。不替换系统 Mesa、不修改内核或启动镜像、不禁用 Chromium 安全沙箱。\n\n注意与回退：\n- 关闭 Freedreno UBWC/LRZ 可能略微增加部分 OpenGL 应用的显存带宽占用；若个别 GTK4 应用在 `GSK_RENDERER=vulkan` 下出现异常，可改为 `ngl` 或执行回退。\n- 若账号已存在 `~/.config/environment.d/80-tb710fu-gpu.conf`，用户级配置会优先于系统级配置，脚本不会覆盖用户的已有个人文件。\n- 首次安装会把目标路径的原状态备份至本机 `/var/backups/tb710fu-gpu-vaapi-optimization/`。执行 `TB710FU_FIX_ACTION=rollback` 可自动恢复未被手动修改过的文件，并在注销重新登录后还原。若安装后又人工改过文件，回退时会保留现状并提示备份路径。",
+      "script": {
+        "path": "contributions/gpu-vaapi-optimization/script.sh",
+        "sha256": "865ebcb493542b8704ae19affdcc1a60e8536d2586ec2b348daef689ad677935",
+        "requires_admin": true
+      },
+      "attachments": [
+        {
+          "path": "contributions/gpu-vaapi-optimization/attachments/install.py",
+          "sha256": "e0d51af98503c6f0802d695f28809a00ce3b656752d36fccc56601e17454d333"
+        },
+        {
+          "path": "contributions/gpu-vaapi-optimization/attachments/80-tb710fu-gpu.conf",
+          "sha256": "bcc9ded611af0916c502de3ab7d66c7eba4f83a0d7376a2d2846e06df8a666d3"
+        },
+        {
+          "path": "contributions/gpu-vaapi-optimization/attachments/mpv.conf",
+          "sha256": "6d834d28265b850a0f8344010e5a3273515f8ee42adc5c754fe186ce47d76c07"
+        },
+        {
+          "path": "contributions/gpu-vaapi-optimization/attachments/chrome-flags.conf",
+          "sha256": "6cbadc6ab1249429b35b3bc4a1a0fa0ad374ddd4f1b93c36a5b8b919f78cb72c"
+        },
+        {
+          "path": "contributions/gpu-vaapi-optimization/attachments/qcom_drv_video.so",
+          "sha256": "f76412b60d76cb70610fe60de08a949d03b0ea5300f03df2aa81bf857387f9d2"
+        },
+        {
+          "path": "contributions/gpu-vaapi-optimization/attachments/README.md",
+          "sha256": "035b82f4c5b1de7d7d550bcdecb7e8f7d21968ec9a2d8a090ebb8fdf5ad53ce1"
+        }
+      ]
     }
   ]
 }
