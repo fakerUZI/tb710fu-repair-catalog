@@ -1,0 +1,61 @@
+AudioReach offline backport for upstream Linux 7.2.6
+From: Marc Herrero <marcht@proton.me> feb416ba626e95b12fc238587f8fee93cae66c9c
+From: Marc Herrero <marcht@proton.me> 562b2cc2aa88e039790248b5f1014c4850a7e528
+From: Vladyslav Tymoshchuk <tvlad744@gmail.com> 0ea3e0b196f9dcc17b40ac881a6efef06459975b
+
+--- a/sound/soc/qcom/qdsp6/audioreach.c
++++ b/sound/soc/qcom/qdsp6/audioreach.c
+@@ -1112,7 +1112,7 @@
+ 	media_cfg->interleaved = module->interleave_type;
+ 	media_cfg->num_channels = mcfg->num_channels;
+ 	media_cfg->q_factor = mcfg->bit_width - 1;
+-	media_cfg->bits_per_sample = mcfg->bit_width;
++	media_cfg->bits_per_sample = mcfg->bit_width == 24 ? 32 : mcfg->bit_width;
+ 	memcpy(media_cfg->channel_mapping, mcfg->channel_map, mcfg->num_channels);
+ 
+ 	return q6apm_send_cmd_sync(graph->apm, pkt, 0);
+@@ -1198,7 +1198,7 @@
+ 		cfg->sample_rate = mcfg->sample_rate;
+ 		cfg->bit_width = mcfg->bit_width;
+ 		cfg->alignment = PCM_LSB_ALIGNED;
+-		cfg->bits_per_sample = mcfg->bit_width;
++		cfg->bits_per_sample = mcfg->bit_width == 24 ? 32 : mcfg->bit_width;
+ 		cfg->q_factor = mcfg->bit_width - 1;
+ 		cfg->endianness = PCM_LITTLE_ENDIAN;
+ 		cfg->num_channels = mcfg->num_channels;
+--- a/sound/soc/qcom/qdsp6/topology.c
++++ b/sound/soc/qcom/qdsp6/topology.c
+@@ -1116,7 +1116,9 @@
+ 		info->dst_mod_inst_id = m2->module_instance_id;
+ 		info->dst_mod_ip_port_id = 2;
+ 
+-	} else {
++	} else if (info->src_mod_inst_id == m1->module_instance_id &&
++		   info->dst_mod_inst_id == m2->module_instance_id) {
++		/* only drop the link this control made, not another FE's */
+ 		info->src_mod_inst_id = 0;
+ 		info->src_mod_op_port_id = 0;
+ 		info->dst_mod_inst_id = 0;
+--- a/sound/soc/qcom/qdsp6/q6apm-dai.c
++++ b/sound/soc/qcom/qdsp6/q6apm-dai.c
+@@ -498,11 +498,15 @@
+ 		ptr = bytes_to_frames(runtime, index);
+ 		return ptr;
+ 	}
+-	ptr = q6apm_get_hw_pointer(prtd->graph, substream->stream) * runtime->period_size;
+-	if (ptr)
+-		return ptr - 1;
+-
+-	return 0;
++	/*
++	 * The hw pointer counts the period buffers the DSP has returned in
++	 * this lap, 1..periods. A full lap is the start of the ring again:
++	 * report 0 rather than one frame less, so that the position of a
++	 * drained buffer reaches appl_ptr and ALSA sees the underrun.
++	 */
++	ptr = q6apm_get_hw_pointer(prtd->graph, substream->stream) % runtime->periods;
++
++	return ptr * runtime->period_size;
+ }
+ 
+ static int q6apm_dai_hw_params(struct snd_soc_component *component,

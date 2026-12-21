@@ -1,0 +1,5 @@
+/dts-v1/;
+/plugin/;
+&{/soc@0/display-subsystem@ae00000/displayport-controller@af54000/ports/port@1/endpoint} {
+    link-frequencies = /bits/ 64 <1620000000 2700000000 5400000000 8100000000>;
+};

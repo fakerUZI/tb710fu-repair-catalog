@@ -1,0 +1,14 @@
+[Unit]
+Description=TB710FU HDMI and DisplayPort audio
+ConditionPathExists=/sys/firmware/devicetree/base/sound/dp0-dai-link
+After=pipewire-pulse.service wireplumber.service
+Wants=pipewire-pulse.service wireplumber.service
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 -B /usr/local/libexec/tb710fu-dp-audio.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,10 @@
+/dts-v1/;
+/plugin/;
+&{/sound} {
+    dp0-dai-link {
+        link-name = "DisplayPort0 Playback";
+        cpu { sound-dai = <0x156 104>; };
+        platform { sound-dai = <0x15b>; };
+        codec { sound-dai = <0x1f0>; };
+    };
+};
